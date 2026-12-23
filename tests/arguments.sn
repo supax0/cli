@@ -1,0 +1,40 @@
+import std.debug.assert;
+import cli;
+import std.text.compare;
+
+@@test
+def options_and_positionals_are_counted(): unit {
+    let arguments: vector string = ["tool", "--mode=fast", "-v", "input.sn", "--", "--literal"];
+    let parsed: cli_arguments = parse_cli_arguments(&arguments);
+    let mode: string = "mode";
+    let verbose: string = "v";
+    assert(cli_option_count(&parsed) == 2);
+    assert(cli_positional_count(&parsed) == 2);
+    assert(cli_has_option(&parsed, &mode));
+    assert(cli_has_option(&parsed, &verbose));
+}
+
+@@test
+def an_option_keeps_its_value(): unit {
+    let arguments: vector string = ["tool", "--mode=fast", "-v", "input.sn", "--", "--literal"];
+    let parsed: cli_arguments = parse_cli_arguments(&arguments);
+    let mode: string = "mode";
+    match cli_option_value(&parsed, &mode) with
+    | option.none -> { assert(false); }
+    | option.some(value) -> {
+        let expected: string = "fast";
+        assert(texts_equal(&value, &expected));
+    };
+}
+
+@@test
+def arguments_after_the_separator_are_positional(): unit {
+    let arguments: vector string = ["tool", "--mode=fast", "-v", "input.sn", "--", "--literal"];
+    let parsed: cli_arguments = parse_cli_arguments(&arguments);
+    match cli_positional_at(&parsed, 1) with
+    | option.none -> { assert(false); }
+    | option.some(value) -> {
+        let expected: string = "--literal";
+        assert(texts_equal(&value, &expected));
+    };
+}

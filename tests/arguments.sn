@@ -1,6 +1,6 @@
-import std.debug.assert;
+import std.panicking;
 import cli;
-import std.text.compare;
+import std.str.traits;
 
 @@test
 def options_and_positionals_are_counted(): unit {
